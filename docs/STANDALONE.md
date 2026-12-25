@@ -13,8 +13,8 @@ offline package.
 Transfer the installer to your home directory (USB, SCP or SFTP).
 
 ```bash
-bash ICS-Hub-v1.3.1-install.sh --check
-sudo bash ICS-Hub-v1.3.1-install.sh
+bash ICS-Hub-v1.3.2-install.sh --check
+sudo bash ICS-Hub-v1.3.2-install.sh
 ```
 
 The check verifies the embedded archive's SHA-256 integrity, extraction and
@@ -22,19 +22,20 @@ the bundled installer's Bash syntax without running installation commands.
 This is a corruption check, not a digital signature. Only run an installer
 obtained from a trusted source; the installer runs with root privileges.
 
-For a fresh installation with no SSH access, choose a private web password at the Pi terminal:
+Open the web address displayed by the installer on a trusted private LAN.
+Enter the one-time setup code shown in the installer, set a password, and
+sign in as admin with that password. No SSH tunnel or default web password is
+required. To retrieve an unused code, run `sudo cat /var/lib/ics-hub/setup-code`
+on the Pi. Existing administrator credentials are retained, and the optional
+`--set-password` flag still works on a fresh installation from a local terminal.
+HTTP is not encrypted; never expose port 8080 to the public internet.
 
-```bash
-sudo bash ICS-Hub-v1.3.1-install.sh --set-password
-```
-
-After the installer confirms the health endpoint, open the Pi network address and sign in using admin and your new password. This option accepts only fresh installations, while normal upgrades preserve credentials. The local terminal reset in the [installation guide](INSTALLATION.en.md#4-network-and-password-configuration) works after installation as well.
-
-For first login via the browser use the Pi localhost browser or a private SSH tunnel:
-`ssh -L 8080:127.0.0.1:8080 user@<pi-ip>` (the Pi OS username/password, not your ICS Hub credentials). Open
-`http://127.0.0.1:8080` and log in as **admin / Sajl0r**; change the password
-before entering Webconfig. After setup the default stops working. Existing
-passwords are preserved. Never expose HTTP port 8080 to the public internet.
+The standalone shell script automatically requests `sudo` if started from an
+interactive terminal. In a desktop file manager, downloaded shell programs
+may be treated as text or require selecting Run in Terminal; this OS security
+behavior is intentional. The reliable command is `bash ICS-Hub-v1.3.2-install.sh`,
+which does not require the executable bit. The release ZIP includes an
+executable shell entry, quick-start guide, checksums and licensing files.
 
 ## Upgrade
 
@@ -65,7 +66,7 @@ Test on a Linux system with Bash and GNU core utilities:
 
 ```bash
 python3 -m unittest discover -s tests -p test_standalone.py -v
-bash dist/ICS-Hub-v1.3.1-install.sh --check
+bash dist/ICS-Hub-v1.3.2-install.sh --check
 ```
 
 The v1.3.1 installer repairs inaccessible virtual environment permissions and checks imports as the service user, then verifies the actual HTTP health endpoint before printing success.

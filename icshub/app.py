@@ -50,6 +50,11 @@ class PasswordInput(BaseModel):
     password: str = Field(min_length=12, max_length=256, repr=False)
 
 
+class SetupInput(BaseModel):
+    code: str = Field(min_length=1, max_length=64, repr=False)
+    password: str = Field(min_length=12, max_length=256, repr=False)
+
+
 class UpdateInput(BaseModel):
     version: str = Field(max_length=32)
     revision: str = Field(min_length=40, max_length=40)
@@ -62,13 +67,15 @@ class OutputInput(BaseModel):
 
 
 def create_app(db_path=None, username=None, password=None, schedule=True, client=None,
-               publisher_connection=sftp_connection, bootstrap=None, update_manager=None):
+               publisher_connection=sftp_connection, bootstrap=None, update_manager=None, lan_setup=None):
     username = username if username is not None else os.environ.get("ICS_HUB_USER", "admin")
     password = password if password is not None else os.environ.get("ICS_HUB_PASSWORD", "")
     store = Store(db_path or os.environ.get("ICS_HUB_DB", "data/hub.db"))
     if bootstrap is None:
         bootstrap = os.environ.get("ICS_HUB_BOOTSTRAP") == "1"
-    auth = AdminAuth(store, username, password, bootstrap)
+    if lan_setup is None:
+        lan_setup = os.environ.get("ICS_HUB_LAN_SETUP") == "1"
+    auth = AdminAuth(store, username, password, bootstrap, lan_setup)
     syncer = Syncer(store, client)
     publisher = Publisher(store, publisher_connection)
     basic = HTTPBasic(auto_error=False)
@@ -112,7 +119,23 @@ def create_app(db_path=None, username=None, password=None, schedule=True, client
                 and not any(k == "forwarded" or k.startswith("x-forwarded-")
                             for k in request.headers))
 
+    private_networks = tuple(ipaddress.ip_network(net) for net in (
+        "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "fe80::/10"))
+
+    def trusted_setup_peer(request):
+        if any(k == "forwarded" or k.startswith("x-forwarded-") for k in request.headers):
+            return False
+        try:
+            address = ipaddress.ip_address(request.client.host)
+            if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+                address = address.ipv4_mapped
+            return address.is_loopback or any(address.version == n.version and address in n for n in private_networks)
+        except (ValueError, AttributeError):
+            return False
+
     def verify(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
+        if auth.code_pending():
+            raise HTTPException(403, "Complete first-time setup with the one-time setup code.")
         if auth.pending() and not local_bootstrap(request):
             raise HTTPException(403, "First login must use localhost or a private SSH tunnel.")
         if credentials is None or not auth.verify(credentials.username, credentials.password):
@@ -122,7 +145,7 @@ def create_app(db_path=None, username=None, password=None, schedule=True, client
 
     def authenticate(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
         if auth.pending():
-            raise HTTPException(403, "Change the initial administrator password first using localhost or an SSH tunnel.")
+            raise HTTPException(403, "Complete first-time administrator setup first.")
         return verify(request, credentials)
 
     def mutation(_=Depends(authenticate), marker: str | None = Header(None, alias="X-ICS-Hub")):
@@ -148,10 +171,25 @@ def create_app(db_path=None, username=None, password=None, schedule=True, client
 
     @app.get("/")
     def home(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
+        if auth.code_pending():
+            if trusted_setup_peer(request):
+                return FileResponse(STATIC / "setup-code.html")
+            return FileResponse(STATIC / "setup-required.html", status_code=403)
         if auth.pending() and not local_bootstrap(request):
             return FileResponse(STATIC / "setup-required.html", status_code=403)
         verify(request, credentials)
         return FileResponse(STATIC / ("setup.html" if auth.pending() else "index.html"))
+
+    @app.post("/api/auth/setup")
+    def complete_setup(values: SetupInput, request: Request,
+                       marker: str | None = Header(None, alias="X-ICS-Hub")):
+        if marker != "1" or not trusted_setup_peer(request):
+            raise HTTPException(403, "Setup requires a direct trusted LAN connection.")
+        try:
+            auth.complete_setup(values.code, values.password)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True}
 
     @app.put("/api/auth/password")
     def change_password(values: PasswordInput, request: Request,

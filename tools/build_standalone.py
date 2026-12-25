@@ -37,6 +37,7 @@ FILES = (
     "icshub/static/sajlor-technologies.svg",
     "icshub/static/style.css",
     "icshub/static/setup.html",
+    "icshub/static/setup-code.html",
     "icshub/static/setup-required.html",
     "icshub/static/setup.js",
 )
@@ -55,7 +56,7 @@ case "${1:-}" in
     printf 'ICS Hub %s (source %s)\n' '@VERSION@' '@REVISION@'
     exit 0 ;;
   -h|--help)
-    printf '%s\n' 'Usage: sudo bash ICS-Hub-v@VERSION@-install.sh' \
+    printf '%s\n' 'Usage: bash ICS-Hub-v@VERSION@-install.sh (will request sudo if needed)' \
       '       sudo bash ICS-Hub-v@VERSION@-install.sh --set-password (fresh install, local terminal)' \
       '       bash ICS-Hub-v@VERSION@-install.sh --check' \
       '       bash ICS-Hub-v@VERSION@-install.sh --version' \
@@ -65,7 +66,11 @@ case "${1:-}" in
 esac
 if (( $# > 1 )); then echo 'Too many arguments.' >&2; exit 2; fi
 if [[ "${1:-}" != --check && $EUID -ne 0 ]]; then
-  echo 'Run the installer using sudo bash (or use --check to verify only).' >&2
+  if [[ -t 0 ]] && command -v sudo >/dev/null; then
+    echo 'ICS Hub installation requires administrator privileges.'
+    exec sudo -- bash "$(realpath -- "$0")" "$@"
+  fi
+  echo 'Open this installer in a terminal, or run sudo bash on it (use --check to verify only).' >&2
   exit 1
 fi
 

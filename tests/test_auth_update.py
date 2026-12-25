@@ -66,6 +66,53 @@ def test_local_password_setup_allows_lan_login(tmp_path):
     assert NEW[1].encode() not in db.read_bytes()
 
 
+def test_lan_setup_one_time_code(tmp_path):
+    db = tmp_path / "hub.db"
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True, lan_setup=True)
+    path = tmp_path / "setup-code"
+    code = path.read_text().strip()
+    assert len(code) == 20 and path.stat().st_mode & 0o777 == 0o600
+    # The code survives an application restart until consumed.
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True, lan_setup=True)
+    assert path.read_text().strip() == code
+    payload = {"code":code,"password":NEW[1]}
+    with TestClient(app, base_url="http://192.168.1.239:8080", client=("192.168.1.42", 1234)) as c:
+        page = c.get("/")
+        assert page.status_code == 200 and "Set up ICS Hub" in page.text
+        assert code not in page.text and BOOTSTRAP_PASSWORD not in page.text
+        assert c.get("/api/status", auth=FIRST).status_code == 403
+        assert c.put("/api/auth/password", auth=FIRST, headers=WRITE, json={"password":NEW[1]}).status_code == 403
+        assert c.post("/api/auth/setup", json=payload).status_code == 403
+        assert c.post("/api/auth/setup", headers={**WRITE,"X-Forwarded-For":"192.168.1.42"}, json=payload).status_code == 403
+        assert c.post("/api/auth/setup", headers=WRITE, json={**payload,"code":"0"*20}).status_code == 400
+        assert path.exists()
+        assert c.post("/api/auth/setup", headers=WRITE, json=payload).status_code == 200
+        assert not path.exists()
+        assert c.post("/api/auth/setup", headers=WRITE, json=payload).status_code == 400
+        assert c.get("/api/status", auth=FIRST).status_code == 401
+        assert c.get("/api/status", auth=NEW).status_code == 200
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True, lan_setup=True)
+    assert not path.exists()
+    with TestClient(app) as c:
+        assert c.get("/api/status", auth=NEW).status_code == 200
+
+
+def test_lan_setup_blocks_public_clients_and_preserves_existing_password(tmp_path):
+    db = tmp_path / "hub.db"
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True, lan_setup=True)
+    code = (tmp_path / "setup-code").read_text().strip()
+    with TestClient(app, base_url="http://198.51.100.1:8080", client=("198.51.100.42", 1234)) as c:
+        assert c.get("/").status_code == 403
+        assert c.post("/api/auth/setup", headers=WRITE, json={"code":code,"password":NEW[1]}).status_code == 403
+    save_password(Store(db), NEW[1])
+    assert not (tmp_path / "setup-code").exists()
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True, lan_setup=True)
+    with TestClient(app, base_url="http://192.168.1.239:8080", client=("192.168.1.42", 1234)) as c:
+        assert c.get("/", auth=NEW).status_code == 200
+        assert c.get("/", auth=FIRST).status_code == 401
+    assert not (tmp_path / "setup-code").exists()
+
+
 def test_existing_password_unchanged(tmp_path):
     app = create_app(tmp_path / "hub.db", *AUTH, schedule=False)
     with TestClient(app) as c:

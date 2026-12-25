@@ -1,4 +1,4 @@
-# ICS Hub v1.3.1
+# ICS Hub v1.3.2
 
 A lightweight, self-hosted calendar aggregation service for Raspberry Pi and Linux.
 Subscribe to multiple iCalendar (.ics) feeds and publish one or more live, merged
@@ -18,12 +18,10 @@ Recommended: Raspberry Pi OS Lite or Desktop (64-bit), Bookworm or later.
 A Pi Zero 2 W, Pi 4 or Pi 5 should be sufficient for a small number of feeds.
 Physical Pi performance has not yet been measured.
 
-**Standalone installation:** Download [ICS-Hub-v1.3.1-install.sh](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.1-install.sh), copy it
-to the Pi and run `sudo bash ICS-Hub-v1.3.1-install.sh`. A GitHub account or
+**Standalone installation:** Download [ICS-Hub-v1.3.2-install.sh](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2-install.sh), copy it
+to the Pi and run `sudo bash ICS-Hub-v1.3.2-install.sh`. A GitHub account or
 checkout on the Pi is not required. Internet access is still required for
 the OS and Python dependencies. See [standalone installer](docs/STANDALONE.md).
-
-**ZIP download:** [ICS-Hub-v1.3.1.zip](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.1.zip) contains the same verified installer, a quick-start guide, checksums and licensing files. Extract it before running the installer.
 
 Alternatively, from the Pi terminal:
 
@@ -33,25 +31,20 @@ cd ics-hub
 sudo bash install.sh
 ```
 
-The Pi needs internet access to install dependencies. For a **fresh installation without SSH**, run the installer with `--set-password` at the local Pi terminal to choose your web password (at least 12 printable ASCII characters) immediately:
+After installation, open the Pi's Webconfig URL displayed in the terminal.
+Enter the **one-time setup code**, then choose your administrator password (at
+least 12 printable ASCII characters). No SSH tunnel or predefined web password
+is needed. Sign in as **admin** with the new password. If necessary, display
+the unused code again with `sudo cat /var/lib/ics-hub/setup-code` on the Pi.
+The code is valid once, only on a direct private LAN or localhost connection.
+Existing administrator passwords are retained. The HTTP LAN setup is not
+encrypted; only use it on a trusted network and never forward port 8080 to the
+internet. Use HTTPS or an SSH tunnel for remote administration.
 
-```bash
-sudo bash ICS-Hub-v1.3.1-install.sh --set-password
-```
-
-Then use `http://<pi-ip>:8080` and sign in as admin with your new password. The option is only for fresh installs; ordinary upgrades retain existing credentials. If you prefer first login in the browser, omit the option. For a **new installation**,
-open a private SSH tunnel from your computer:
-
-```bash
-ssh -L 8080:127.0.0.1:8080 user@<pi-ip>
-```
-
-Use your Raspberry Pi OS account and password for SSH, not the ICS Hub web credentials. Open `http://127.0.0.1:8080`, sign in as **admin / Sajl0r**, and choose a new
-password of at least 12 printable ASCII characters. The known default is
-accepted only for first-time local setup; all admin APIs are blocked until
-the password changes. Existing installations retain their current credentials.
-After setup, open `http://<pi-ip>:8080` on your trusted LAN, or use HTTPS/tunnel
-for administration. Never expose port 8080 directly to the internet.
+The standalone script can be run in Terminal and requests sudo if needed.
+Downloading a shell script through a browser may strip its executable bit;
+`bash ICS-Hub-v1.3.2-install.sh` works regardless of the executable bit.
+[ZIP package](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2.zip) contains the same installer and instructions.
 
 [Installation guide in English](docs/INSTALLATION.en.md) ·
 [Installationsguide på svenska](docs/INSTALLATION.md) ·
@@ -186,6 +179,8 @@ Acceptance test on your actual Pi and calendar clients remains necessary.
 See the installation guides for the checklist.
 
 ## Release notes
+
+**1.3.2** — Simplified installation and first-time administrator setup: unique persistent one-time code displayed in the terminal, browser-based setup on the trusted private LAN, no public default credentials, existing passwords preserved, automatic sudo prompts when the standalone script is launched in an interactive terminal. Manual installer upgrade from older versions required. Live acceptance of the new workflow is pending.
 
 **1.3.1** — fixes the standalone Python virtual environment permissions that caused systemd `203/EXEC` on a fresh Pi. Repairs previous installations, checks imports under the service account, waits for the application health endpoint, adds optional local-terminal password setup, and replaces the first-login LAN error with a setup instruction page. This is a system-installer update; use the standalone installer, not Webconfig. A successful clean physical reinstall is still pending.
 

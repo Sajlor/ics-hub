@@ -92,7 +92,7 @@ main() {
   prepare_venv /opt/ics-hub/.venv /opt/ics-hub/requirements.txt
   # Fail explicitly before starting systemd if the unprivileged user cannot
   # execute Python or import the installed application/dependencies.
-  (cd /opt/ics-hub; runuser -u icshub -- .venv/bin/python -c 'import icshub.app')
+  (cd /opt/ics-hub; runuser -u icshub -- /opt/ics-hub/.venv/bin/python -c 'import icshub.app')
   if [[ ! -e /etc/ics-hub/hub.env ]]; then
     (
       umask 077
@@ -100,6 +100,7 @@ main() {
 ICS_HUB_USER=admin
 ICS_HUB_PASSWORD=Sajl0r
 ICS_HUB_BOOTSTRAP=1
+ICS_HUB_LAN_SETUP=1
 ICS_HUB_HOST=0.0.0.0
 ICS_HUB_PORT=8080
 ICS_HUB_DB=/var/lib/ics-hub/hub.db
@@ -107,9 +108,14 @@ ENV
       chmod 0600 /etc/ics-hub/hub.env
     )
   fi
+  # Enable the one-time code on standard earlier installations too. If a
+  # password is already set, the app does not generate or accept a code.
+  if ! grep -Eq '^ICS_HUB_LAN_SETUP=' /etc/ics-hub/hub.env; then
+    printf '\nICS_HUB_LAN_SETUP=1\n' >> /etc/ics-hub/hub.env
+  fi
   if (( set_password )); then
     echo 'Choose your new ICS Hub web administrator password (at least 12 printable ASCII characters; not the Raspberry Pi OS password).'
-    (umask 077; cd /opt/ics-hub; runuser -u icshub -- .venv/bin/python -m icshub.auth --db /var/lib/ics-hub/hub.db)
+    (umask 077; cd /opt/ics-hub; runuser -u icshub -- /opt/ics-hub/.venv/bin/python -m icshub.auth --db /var/lib/ics-hub/hub.db)
   fi
   install -m 0644 ics-hub.service /etc/systemd/system/ics-hub.service
   systemctl daemon-reload
@@ -118,14 +124,21 @@ ENV
   local expected
   expected=$(python3 -c 'from icshub import __version__; print(__version__)')
   wait_for_health "$expected"
-  echo "ICS Hub installed. Pi network addresses: $(hostname -I)"
-  if (( set_password )); then
-    echo 'Open http://<pi-ip>:8080 on the trusted LAN. Sign in as admin with the new password.'
-  elif (( fresh )); then
-    echo 'First login: admin / Sajl0r from localhost or private SSH tunnel only; change the password.'
-    echo 'From your computer: ssh -L 8080:127.0.0.1:8080 YOUR_PI_USER@YOUR_PI_IP (use your Raspberry Pi OS password).'
-    echo 'Open http://127.0.0.1:8080 while that connection is active.'
-    echo 'No SSH? At the Pi terminal run: cd /opt/ics-hub && sudo -u icshub .venv/bin/python -m icshub.auth --db /var/lib/ics-hub/hub.db'
+  echo 'ICS Hub installed successfully.'
+  echo 'Open Webconfig on your trusted LAN:'
+  local address
+  for address in $(hostname -I); do
+    if [[ "$address" == *:* ]]; then address="[$address]"; fi
+    echo "  http://$address:8080"
+  done
+  if [[ -s /var/lib/ics-hub/setup-code ]]; then
+    echo 'First-time setup: enter this one-time code and choose your administrator password in the web browser.'
+    printf '  Setup code: '
+    cat /var/lib/ics-hub/setup-code
+    echo 'To display it again: sudo cat /var/lib/ics-hub/setup-code'
+    echo 'The code can only be used once; no SSH tunnel or default web password required.'
+  elif (( set_password )); then
+    echo 'Sign in as admin with the new password.'
   else
     echo 'Existing configuration and administrator credentials retained.'
   fi

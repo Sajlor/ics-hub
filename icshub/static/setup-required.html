@@ -15,8 +15,9 @@
   </header>
   <main class="setup-view">
     <div class="panel">
-      <div class="panelhead"><div><h2>Administrator setup required</h2><p>ICS Hub is running. Set a private administrator password before signing in from the network.</p></div></div>
+      <div class="panelhead"><div><h2>Administrator setup required</h2><p>ICS Hub is running. First-time setup requires a direct trusted LAN or localhost connection.</p></div></div>
       <div class="config-form">
+        <p>Open the Pi network address printed by the v1.3.2 installer from a device on your private network. Enter the one-time setup code printed in the installer or available using <code>sudo cat /var/lib/ics-hub/setup-code</code>. If this is an older configuration without a setup code, use the local options below.</p>
         <p><strong>On the Raspberry Pi:</strong> Open a browser at <code>http://127.0.0.1:8080</code> and complete first-time setup. On a headless installation, run the following command at the local Pi terminal:</p>
         <pre class="setup-command">cd /opt/ics-hub &amp;&amp; sudo -u icshub .venv/bin/python -m icshub.auth --db /var/lib/ics-hub/hub.db</pre>
         <p><strong>From another computer:</strong> If SSH is enabled, use a private tunnel:</p>

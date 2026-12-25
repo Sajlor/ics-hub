@@ -1,4 +1,4 @@
-# ICS Hub v1.3.1 – Installationsguide
+# ICS Hub v1.3.2 – Installationsguide
 
 ## 1. Förbered Raspberry Pi
 
@@ -7,17 +7,17 @@ på exempelvis Pi Zero 2 W, Pi 4 eller Pi 5. Pi:n behöver nätverksåtkomst
 till kalenderkällorna, internet vid installationen och ett konto med sudo.
 En fast IP-adress eller ett stabilt DNS-namn rekommenderas.
 
-Version 1.3.0 installerades på en Raspberry Pi med en behörighetskorrigering. Nyinstallation av v1.3.1 och fullständigt acceptanstest återstår.
+Installation och hälsokontroll för v1.3.1 har bekräftats på en fysisk Raspberry Pi. Fullständigt acceptanstest av v1.3.2 återstår.
 
 ## 2. Installera
 
 ### Fristående installationsscript (inget GitHub-konto krävs på Pi)
 
-Kopiera `ICS-Hub-v1.3.1-install.sh` till Pi:n från en betrodd källa och kör:
+Kopiera `ICS-Hub-v1.3.2-install.sh` till Pi:n från en betrodd källa och kör:
 
 ```bash
-bash ICS-Hub-v1.3.1-install.sh --check
-sudo bash ICS-Hub-v1.3.1-install.sh
+bash ICS-Hub-v1.3.2-install.sh --check
+sudo bash ICS-Hub-v1.3.2-install.sh
 ```
 
 Internet behövs fortfarande för apt- och pip-beroenden. Samma script kan
@@ -38,7 +38,7 @@ sudo bash install.sh
 Det publika distributionsrepositoryt kan klonas utan GitHub-inloggning.
 
 Installationen skapar en separat användare, Python-miljö, datalagring,
-ett initialt administratörslösenord och en systemd-tjänst som startar
+en engångskod för konfigurering och en systemd-tjänst som startar
 automatiskt vid omstart. Befintliga inställningar bevaras vid uppgradering.
 
 ```bash
@@ -46,20 +46,19 @@ hostname -I
 sudo systemctl status ics-hub
 ```
 
-Vid nyinstallation utan SSH kan du välja administratörslösenord direkt i Pi:ns terminal:
+Vid nyinstallation öppnar du Pi:ns nätverksadress som visas i terminalen.
+Ange engångskoden och välj ett eget lösenord (minst 12 utskrivbara ASCII-tecken).
+Logga därefter in som **admin** med det nya lösenordet. Ingen SSH-tunnel behövs
+på ett betrott lokalt nät. Om installationen ännu inte är konfigurerad kan du
+visa koden igen på Pi:n:
 
 ```bash
-sudo bash ICS-Hub-v1.3.1-install.sh --set-password
+sudo cat /var/lib/ics-hub/setup-code
 ```
 
-Ange ett nytt lösenord två gånger, och öppna därefter Pi:ns nätverksadress. Alternativet gäller endast nyinstallationer. Vid inloggning i webbläsaren kan du öppna `http://127.0.0.1:8080` direkt på Pi:n eller skapa en privat SSH-tunnel från din dator:
-`ssh -L 8080:127.0.0.1:8080 user@<pi-ip>`.
-SSH använder Raspberry Pi OS-kontots lösenord, inte ICS Hub-lösenordet. Öppna `http://127.0.0.1:8080` och logga in med **admin / Sajl0r**.
-Byt direkt till ett lösenord med minst 12 utskrivbara ASCII-tecken.
-Standardlösenordet accepteras inte över LAN eller reverse proxy; efter
-bytet lagras en saltad lösenordshash i databasen. Befintliga lösenord
-bevaras vid uppgradering. Efter bytet kan du öppna Webconfig på
-`http://<pi-ip>:8080` på ditt betrodda LAN.
+Koden förbrukas efter konfigurering. Befintliga lösenord bevaras vid uppgradering.
+HTTP är okrypterat; använd ett betrott lokalt nät och exponera aldrig port 8080
+mot internet. För fjärradministration används HTTPS eller en privat tunnel.
 
 ## 3. Webconfig
 
@@ -127,7 +126,7 @@ sudo cp -a /etc/ics-hub/hub.env /root/ics-hub-backup/
 sudo systemctl start ics-hub
 ```
 
-Installera v1.3.1 manuellt (behörighetskorrigeringen ändrar systeminstallationen). Därefter finns Configuration → Software updates för kompatibla uppdateringar via HTTPS eller SSH-tunnel. System- och beroendeändringar kräver fristående installerare. Vid manuell uppdatering:
+Installera v1.3.2 manuellt (konfigurationsändringarna kräver en manuell uppgradering). Därefter finns Configuration → Software updates för kompatibla uppdateringar via HTTPS eller SSH-tunnel. System- och beroendeändringar kräver fristående installerare. Vid manuell uppdatering:
 
 ```bash
 cd ~/ics-hub

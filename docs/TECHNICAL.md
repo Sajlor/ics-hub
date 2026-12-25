@@ -1,4 +1,4 @@
-# ICS Hub v1.3.1 — Technical guide
+# ICS Hub v1.3.2 — Technical guide
 
 ## Architecture
 
@@ -68,11 +68,20 @@ new date-only boundaries. Calendar-client refresh timing is unchanged.
 
 ## Administrator setup and software updates (v1.3.0)
 
-A new systemd install accepts admin / Sajl0r only on direct localhost,
-including a private SSH port forward; all admin APIs require a new password.
-PBKDF2-HMAC-SHA256 with a random salt stores the changed password in SQLite.
-Existing configured credentials are not overwritten on upgrade. The database
-hash takes precedence over the bootstrap environment value. In v1.3.1 `--set-password` lets an operator with root privileges at the Pi terminal set the database password before the service starts. LAN access before setup shows a help page with HTTP 403 rather than JSON, without revealing the default credential. The installer corrects virtual environment file modes on new and existing setups, imports the application as the service account, and checks `/healthz` before reporting success.
+The v1.3.2 installer enables one-time browser setup on direct trusted private
+LAN and loopback addresses. The service generates an 80-bit random setup code
+in the database directory (`setup-code`, mode 0600) on pending bootstrap, and
+reuses it across restarts. The installer displays the code after the service
+health check; the setup endpoint consumes the code atomically with a password
+change and deletes the file. The database password hash is authoritative; a
+used code cannot reset the password. Admin APIs are blocked while setup is
+pending, including requests using the former default password. Forwarded or
+public clients cannot complete LAN setup. Legacy installations without LAN
+setup enabled retain the old localhost-only bootstrap behavior. Existing
+credentials are retained. PBKDF2-HMAC-SHA256 with a random salt stores the new
+password. The installer verifies imports as the service user and checks the
+health endpoint before reporting success. HTTP setup is not encryption;
+restrict it to trusted private networks and use HTTPS for remote administration.
 
 The official public distribution at https://github.com/Sajlor/ics-hub
 publishes a version manifest at releases/latest.json. The application checks
@@ -97,6 +106,7 @@ The following examples use localhost, not remote cleartext HTTP.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| POST | /api/auth/setup | Consume a one-time setup code and set administrator password (trusted direct LAN) |
 | PUT | /api/auth/password | Force initial password change (local setup), or change via HTTPS/local tunnel |
 | GET | /api/update | Current/latest version and update status |
 | POST | /api/update/check | Search the fixed official release manifest |

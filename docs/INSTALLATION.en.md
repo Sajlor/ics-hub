@@ -1,4 +1,4 @@
-# ICS Hub v1.3.1 — Installation guide
+# ICS Hub v1.3.2 — Installation guide
 
 ## 1. Requirements
 
@@ -7,17 +7,17 @@
 - SSH or local terminal and a user with sudo access.
 - A stable IP or DNS hostname is recommended so subscription links do not change.
 
-The software is designed for Raspberry Pi, and v1.3.0 was installed on a Pi with a permission workaround; a clean v1.3.1 installation and full acceptance remain pending. Raspberry Pi OS Desktop is not required.
+The software is designed for Raspberry Pi, and v1.3.1 installation and startup health check were confirmed on physical Raspberry Pi hardware. Full v1.3.2 acceptance remains pending. Raspberry Pi OS Desktop is not required.
 
 ## 2. Install
 
 ### Standalone installer (no GitHub login on the Pi)
 
-Copy `ICS-Hub-v1.3.1-install.sh` to the Pi from a trusted source, then run:
+Copy `ICS-Hub-v1.3.2-install.sh` to the Pi from a trusted source, then run:
 
 ```bash
-bash ICS-Hub-v1.3.1-install.sh --check
-sudo bash ICS-Hub-v1.3.1-install.sh
+bash ICS-Hub-v1.3.2-install.sh --check
+sudo bash ICS-Hub-v1.3.2-install.sh
 ```
 
 Internet access is required for apt and pip dependencies. The same installer
@@ -37,7 +37,7 @@ sudo bash install.sh
 
 The installer creates an unprivileged service account, copies the application
 to /opt/ics-hub, creates a Python virtual environment, installs dependencies,
-creates persistent storage and a local-only first-login setup password,
+creates persistent storage and a one-time setup code,
 and enables/starts the systemd service. A reinstall preserves data and
 credentials.
 
@@ -46,23 +46,21 @@ sudo systemctl status ics-hub
 hostname -I
 ```
 
-For a fresh installation without SSH, choose your web password immediately by running the installer at the Pi terminal with `--set-password`:
+For first-time setup, open the Pi network address printed by the installer.
+Enter its one-time setup code and choose a private password (12–256 printable
+ASCII characters). Sign in as **admin** with that password. No SSH tunnel is
+required on a direct trusted private LAN. For an unfinished previous setup,
+reinstall normally to generate the code; existing configured passwords are
+preserved. To display the unused code again on the Pi:
 
 ```bash
-sudo bash ICS-Hub-v1.3.1-install.sh --set-password
+sudo cat /var/lib/ics-hub/setup-code
 ```
 
-Enter a new web password twice, then open the Pi network address printed at the end of installation. This option is restricted to fresh installations; ordinary reinstalls preserve credentials. You can also use the trusted local password-reset command below.
-
-For first login via the browser, open a browser on the Pi at `http://127.0.0.1:8080` or open a private SSH tunnel from your computer:
-`ssh -L 8080:127.0.0.1:8080 user@<pi-ip>`.
-SSH uses your Raspberry Pi OS account and password, not ICS Hub credentials. Open `http://127.0.0.1:8080` and sign in as **admin / Sajl0r**.
-Choose a new password of at least 12 printable ASCII characters.
-The known default is not accepted over LAN or reverse-proxy connections.
-After changing it, the password is stored as a salted hash in the database
-and the default stops working. Existing installations keep their credentials.
-Use your new password at `http://<pi-ip>:8080` on your trusted LAN, preferably
-via HTTPS or the SSH tunnel.
+The code is deleted after successful setup and cannot be reused. HTTP is not
+encrypted; only use the first-time setup on a trusted network or localhost.
+Never expose port 8080 to the internet. Use HTTPS or a private tunnel for
+remote administration.
 
 ## 3. Add a calendar
 
@@ -154,7 +152,7 @@ Backups are not encrypted automatically; never publish them in Git.
 
 ## 6. Upgrade
 
-Install v1.3.1 using the standalone installer (the permissions fix changes the system installation fingerprint). Thereafter, use Configuration → Software updates for compatible application-only releases, via HTTPS or an SSH tunnel. System/dependency changes require a standalone installer. Back up before manual upgrades:
+Install v1.3.2 using the standalone installer (the setup changes require a manual upgrade). Thereafter, use Configuration → Software updates for compatible application-only releases, via HTTPS or an SSH tunnel. System/dependency changes require a standalone installer. Back up before manual upgrades:
 
 ```bash
 cd ~/ics-hub

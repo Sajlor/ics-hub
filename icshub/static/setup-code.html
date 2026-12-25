@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICS Hub | First login</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/setup.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/static/sajlor-technologies.svg" alt="SAJLOR Technologies" width="1932" height="644">
+      <div class="product"><h1>ICS Hub</h1><p>First-time setup</p></div>
+    </div>
+  </header>
+  <main class="setup-view">
+    <div class="panel">
+      <div class="panelhead"><div><h2>Set up ICS Hub</h2><p>Create your administrator password using the one-time setup code displayed by the Pi installer.</p></div></div>
+      <form class="config-form" id="setup-form">
+        <label>Setup code<input name="code" type="password" maxlength="64" autocomplete="off" required placeholder="One-time code from the Pi terminal"></label>
+        <p class="config-hint">If you need to see the code again, run <code>sudo cat /var/lib/ics-hub/setup-code</code> on the Pi. Use only a trusted local network; HTTP is not encrypted.</p>
+        <label>New password<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+        <label>Confirm password<input name="confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+        <p class="config-hint">Use at least 12 printable ASCII characters. Your password is stored as a salted hash.</p>
+        <p id="setup-result" class="notice" role="status" hidden></p>
+        <button class="primary" type="submit" id="setup-save">Complete setup</button>
+        <a id="setup-go" href="/" hidden>Continue to Webconfig and sign in again</a>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
