@@ -1,0 +1,13 @@
+services:
+  ics-hub:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ICS_HUB_USER: ${ICS_HUB_USER:-admin}
+      ICS_HUB_PASSWORD: ${ICS_HUB_PASSWORD:?Set a strong password in .env}
+    volumes:
+      - calendar-data:/data
+    restart: unless-stopped
+volumes:
+  calendar-data:

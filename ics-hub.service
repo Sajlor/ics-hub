@@ -1,0 +1,27 @@
+[Unit]
+Description=ICS Hub calendar aggregator
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=icshub
+Group=icshub
+WorkingDirectory=/opt/ics-hub
+EnvironmentFile=/etc/ics-hub/hub.env
+Environment=ICS_HUB_UPDATE_DIR=/var/lib/ics-hub/updates
+ExecStart=/opt/ics-hub/.venv/bin/python /opt/ics-hub/launcher.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ics-hub
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

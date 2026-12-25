@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICS Hub | SAJLOR Technologies</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/static/sajlor-technologies.svg" alt="SAJLOR Technologies" width="1932" height="644">
+      <div class="product"><h1>ICS Hub</h1><p>Calendar aggregation service</p></div>
+    </div>
+    <div class="top-right"><span id="connection" class="pill"><span class="dot"></span> Connecting</span><span id="version"></span></div>
+  </header>
+  <nav class="tabs" aria-label="Main navigation">
+    <button id="nav-calendars" aria-current="page">Calendars</button>
+    <button id="nav-config">Configuration</button>
+  </nav>
+  <main id="calendar-view">
+    <div class="hero"><div><h2>Calendar control</h2><p>Manage sources and publish live, merged calendar subscriptions.</p></div><button id="sync-all" class="primary">↻ Sync all</button></div>
+    <section class="metrics" aria-label="Status">
+      <article><span>Active sources</span><strong id="active">—</strong><small id="source-total"></small></article>
+      <article><span>Cached events</span><strong id="events">—</strong><small>Before deduplication</small></article>
+      <article><span>Published feeds</span><strong id="outputs-count">—</strong><small>Private subscription URLs</small></article>
+      <article><span>Source status</span><strong id="health">—</strong><small id="health-label">Awaiting sync</small></article>
+    </section>
+    <div class="panel">
+      <div class="panelhead"><div><h2>Calendar sources</h2><p>Each source is refreshed independently.</p></div><button id="add-source" class="primary">+ Add source</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Source</th><th>Status</th><th>Events</th><th>Interval</th><th>Last success</th><th>Actions</th></tr></thead><tbody id="sources"></tbody></table></div>
+      <div id="source-empty" class="empty" hidden>No sources configured. Add an ICS subscription to get started.</div>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><div><h2>Published calendars</h2><p>Subscribe using the private URL in your calendar application.</p></div><button id="add-output" class="primary">+ Add output</button></div>
+      <div id="outputs" class="output-list"></div>
+    </div>
+    <div class="panel"><div class="panelhead"><div><h2>Synchronization log</h2><p>Recent fetches and event changes.</p></div><button id="refresh" class="secondary">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Source</th><th>Result</th><th>Added</th><th>Updated</th><th>Removed</th></tr></thead><tbody id="logs"></tbody></table></div>
+      <div id="log-empty" class="empty" hidden>No synchronization activity yet.</div>
+    </div>
+    <footer><span>SAJLOR TECHNOLOGIES · ICS HUB</span><span>Last known good snapshots are retained on fetch errors.</span></footer>
+  </main>
+  <main id="config-view" hidden>
+    <div class="hero"><div><h2>Configuration</h2><p>Manage software updates and external publishing.</p></div></div>
+    <div class="panel">
+      <div class="panelhead"><div><h2>Software updates</h2><p>Official application releases from the public ICS Hub repository.</p></div></div>
+      <div class="config-form">
+        <p><strong id="update-current">Installed: —</strong> <span id="update-available" class="config-hint"></span></p>
+        <p id="update-message" role="status">No update check performed.</p>
+        <p id="update-result" class="notice" hidden></p>
+        <p id="update-secure" class="config-hint" hidden>To install an update, use HTTPS or a private SSH tunnel to localhost.</p>
+        <div class="dialogfoot">
+          <button type="button" class="secondary" id="update-check">Search for updates</button>
+          <button type="button" class="primary" id="update-install" disabled>Install update</button>
+        </div>
+        <p class="config-hint">Compatible updates restart ICS Hub. System or dependency changes require the standalone installer. <a href="https://github.com/Sajlor/ics-hub" target="_blank" rel="noopener noreferrer">Public repository</a></p>
+      </div>
+    </div>
+    <section class="metrics" aria-label="SFTP status">
+      <article><span>External publishing</span><strong id="sftp-state">—</strong><small id="sftp-state-detail">Loading settings</small></article>
+      <article><span>Calendars uploaded</span><strong id="sftp-count">—</strong><small id="sftp-selected"></small></article>
+      <article><span>Pending revocations</span><strong id="sftp-pending">—</strong><small>Old files awaiting removal</small></article>
+      <article><span>Last remote update</span><strong id="sftp-last">—</strong><small id="sftp-test-time">Connection test not run</small></article>
+    </section>
+    <div class="panel">
+      <div class="panelhead"><div><h2>SFTP publishing</h2><p>Upload selected calendars to a dedicated HTTPS directory on your web host.</p></div></div>
+      <form id="sftp-form" class="config-form" autocomplete="off">
+        <p id="sftp-error" class="notice bad" hidden></p>
+        <p id="sftp-secure" class="notice warn" hidden>To enter a hosting password, open ICS Hub via HTTPS or an SSH tunnel to localhost.</p>
+        <h3>Connection</h3>
+        <div class="form-grid">
+          <label>Server<input name="host" required maxlength="253" placeholder="sftp.example.com"></label>
+          <label>Port<input name="port" type="number" min="1" max="65535" required value="22"></label>
+          <label>Username<input name="username" maxlength="256" required></label>
+          <label>Password<input name="password" type="password" maxlength="4096" autocomplete="new-password" placeholder="Enter SFTP password"><small id="sftp-password-note">Stored only on this ICS Hub instance.</small></label>
+          <label class="wide">Verified SSH host-key fingerprint<input name="host_key" required placeholder="SHA256:…" maxlength="50"><small>Obtain this independently from the hosting provider; do not trust an unverified key.</small></label>
+        </div>
+        <h3>Publication</h3>
+        <div class="form-grid">
+          <label>Remote directory<input name="remote_dir" maxlength="1024" required placeholder="/webroot/calendar"></label>
+          <label>Public HTTPS directory URL<input name="public_base_url" type="url" required maxlength="2048" placeholder="https://ics.example.com/calendar"></label>
+          <label>Publish check interval (seconds)<input name="interval" type="number" min="15" max="3600" required value="30"></label>
+        </div>
+        <label class="check"><input name="hosting_ready" type="checkbox"> I have verified the HTTPS directory's access restrictions, privacy and cache behavior.</label>
+        <label class="check"><input name="enabled" type="checkbox"> Enable automatic external publishing</label>
+        <p class="notice">Only calendars explicitly selected for external publishing are uploaded. Turning it off revokes their external links; if the host is offline, old files may remain accessible until cleanup succeeds.</p>
+        <div class="dialogfoot">
+          <button type="button" class="secondary" id="sftp-test">Test connection</button>
+          <button type="button" class="secondary" id="sftp-publish">Publish / clean up now</button>
+          <button type="submit" class="primary" id="sftp-save">Save settings</button>
+        </div>
+        <p class="config-hint">Save disabled settings first, test the connection, verify the host with synthetic files, then enable publishing. Test and Publish use the last saved settings.</p>
+      </form>
+    </div>
+    <footer><span>SAJLOR TECHNOLOGIES · ICS HUB</span><span>External links are private bearer URLs, not authenticated accounts.</span></footer>
+  </main>
+  <dialog id="source-dialog"><form id="source-form"><div class="dialoghead"><h2 id="source-title">Add source</h2><button type="button" class="close" data-close="source-dialog" aria-label="Close">×</button></div>
+    <label>Name<input name="name" required maxlength="100" placeholder="Work calendar"></label>
+    <label>ICS subscription URL<input name="url" required maxlength="4096" placeholder="https://…/calendar.ics" autocomplete="off"></label>
+    <label>Event title prefix (optional)<input name="prefix" maxlength="60" placeholder="[Work]"></label>
+    <label>Refresh interval (minutes)<input name="interval" type="number" min="1" max="1440" required value="5"></label>
+    <label class="check"><input name="all_day" type="checkbox" id="source-all-day"> Convert events to all-day events</label>
+    <p class="config-hint">Keep the calendar dates, including multi-day events, and omit start/end times. Original source data is retained. Complex time-based recurrence may retain its times; check Preview.</p>
+    <label class="check"><input name="enabled" type="checkbox" checked> Enabled</label>
+    <div class="dialogfoot"><button type="button" class="secondary" data-close="source-dialog">Cancel</button><button type="submit" class="primary">Save source</button></div>
+  </form></dialog>
+  <dialog id="output-dialog"><form id="output-form"><div class="dialoghead"><h2 id="output-title">Add output</h2><button type="button" class="close" data-close="output-dialog" aria-label="Close">×</button></div>
+    <label>Calendar name<input name="name" maxlength="100" required placeholder="Production calendar"></label>
+    <div id="output-choices"></div>
+    <label class="check"><input name="external_enabled" type="checkbox"> Publish this calendar externally using SFTP</label>
+    <p class="config-hint">External publishing also requires an enabled connection under Configuration.</p>
+    <div class="dialogfoot"><button type="button" class="secondary" data-close="output-dialog">Cancel</button><button type="submit" class="primary">Save output</button></div>
+  </form></dialog>
+  <dialog id="preview-dialog"><div class="dialoghead"><h2 id="preview-title">Calendar preview</h2><button class="close" data-close="preview-dialog" aria-label="Close">×</button></div><p id="preview-count"></p><p id="preview-warning" class="notice warn" hidden></p><div id="preview-events"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
