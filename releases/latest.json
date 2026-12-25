@@ -1,23 +1,24 @@
 {
-  "compatibility": "e94281921e3a9447f8530abc2b22f028c04374cc6615627bb0a46f5eb744b1cb",
+  "compatibility": "9567f5181a04a67fcfd854a433c1dd30cdf9f240833de7e76caf3cf17a377e3f",
   "files": {
-    "icshub/__init__.py": "a5720ef872543a0cc8eb3f1262417afcffda09d13fad03a8030668f7b2df8705",
+    "icshub/__init__.py": "3b0aab1990598a895073fec5b254c7cf59b5fe5cf18d6a6304e65b35dab3465e",
     "icshub/__main__.py": "b9281f79df112b855891753a8b48025fff28638434cf8f03fbf1fdd895b9381c",
-    "icshub/app.py": "4bfd2cc5369df6b62ba4aa496de916d32012caab53e2acc9edc831d6d247d4b5",
-    "icshub/auth.py": "c8b2dce2319f12e5bd89e47ef48f4e3691faeac49d044501cae021107f1d6616",
+    "icshub/app.py": "85b9bb96120f5d564980bcae4f29941b69032291514b9845bb691a92464a2631",
+    "icshub/auth.py": "3fe161f5862bfe2fbc7205b4b7ff5a07e99f2ff6fa90cc9e65098063d71c0ca2",
     "icshub/calendar.py": "c921d5f3b2e9d4c221d255f21c3f37fb995f2a9247ec0753d6b4be2bcf0aa9c1",
     "icshub/publish.py": "9ce4580007013856269a01544e2c9b70665c79d26fc74621b566b4c9bd3cbda4",
     "icshub/static/app.js": "6c818e54d9e0aa5675e8194673487422676b1cc03b4462fabfbff7fc1a80c026",
     "icshub/static/index.html": "9e619e11db797183f953871268c05f055956a707f51731be639815d4b33557ae",
     "icshub/static/sajlor-technologies.svg": "a7d95e92be697e015f673ca2574a5c7ccb8c1c3ea59ae2d8503cc060edc05086",
-    "icshub/static/setup-required.html": "a67416accc5adc506951a8ed2e2774af25b18b6b62062eb6c3bf48c62883531d",
+    "icshub/static/setup-code.html": "9ca7d24428cfc7865c2e8bf0018ae1bf127a216efd3166840dd7b4310ea400e7",
+    "icshub/static/setup-required.html": "eb3cd3fc1c44025c0bdd6b4b7c09617307dd61fff6284e309efd647dbb6beeba",
     "icshub/static/setup.html": "272ede33ee5576a8d4549da0169136a4443de295d974f55128720bc8cd1b57c3",
-    "icshub/static/setup.js": "0be804d089555362565521146f8c521fde8f034f266b1ce130bcccfbd26b4368",
+    "icshub/static/setup.js": "835c0cfe6c5e5c6081a996257878049ed161ccae6d7b4ba3c32c0a3360b268cb",
     "icshub/static/style.css": "dd8a4221c8502710f581004b74236cf27b9a4f70895caf06fc2b15c167539d5f",
     "icshub/store.py": "ec65c0d6cec029f0a48f3636d413c0aaab8196dcbfad0b893212ef1b8aec81eb",
     "icshub/sync.py": "1ea382bf45868e18b1fd250a7ffa21b07d5f1cd3f9087138700499de63937c4f",
     "icshub/update.py": "14cabd06f10f91a87e4eadf0a3a18c8d0c90ea2ec39321c6824fae1477e42117"
   },
-  "revision": "cc5f9e66aa659205a1621c710832a2369d54d051",
-  "version": "1.3.1"
+  "revision": "3f350056de7b3fd2f7b5562df1ba57fa5d5ea6b0",
+  "version": "1.3.2"
 }
