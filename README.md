@@ -23,6 +23,8 @@ to the Pi and run `sudo bash ICS-Hub-v1.3.1-install.sh`. A GitHub account or
 checkout on the Pi is not required. Internet access is still required for
 the OS and Python dependencies. See [standalone installer](docs/STANDALONE.md).
 
+**ZIP download:** [ICS-Hub-v1.3.1.zip](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.1.zip) contains the same verified installer, a quick-start guide, checksums and licensing files. Extract it before running the installer.
+
 Alternatively, from the Pi terminal:
 
 ```bash
