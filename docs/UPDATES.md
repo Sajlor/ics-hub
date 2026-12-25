@@ -6,7 +6,7 @@ NOTICE.
 
 ## On a managed Raspberry Pi
 
-Install v1.3.0 once using the standalone installer or install.sh. Open
+Install v1.3.1 using the standalone installer or install.sh (v1.3.0 needs this manual system-level permissions fix). Open
 Configuration → Software updates. **Search for updates** reads the latest
 public manifest. **Install update** is enabled only for compatible newer
 releases, and requires HTTPS or a private SSH tunnel. The UI restarts the

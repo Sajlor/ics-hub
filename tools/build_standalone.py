@@ -37,6 +37,7 @@ FILES = (
     "icshub/static/sajlor-technologies.svg",
     "icshub/static/style.css",
     "icshub/static/setup.html",
+    "icshub/static/setup-required.html",
     "icshub/static/setup.js",
 )
 
@@ -49,12 +50,13 @@ TEMPLATE = r"""#!/usr/bin/env bash
 set -euo pipefail
 
 case "${1:-}" in
-  ""|--check) ;;
+  ""|--check|--set-password) ;;
   --version)
     printf 'ICS Hub %s (source %s)\n' '@VERSION@' '@REVISION@'
     exit 0 ;;
   -h|--help)
     printf '%s\n' 'Usage: sudo bash ICS-Hub-v@VERSION@-install.sh' \
+      '       sudo bash ICS-Hub-v@VERSION@-install.sh --set-password (fresh install, local terminal)' \
       '       bash ICS-Hub-v@VERSION@-install.sh --check' \
       '       bash ICS-Hub-v@VERSION@-install.sh --version' \
       'For Raspberry Pi OS (64-bit), Bookworm or newer. Internet required.'
@@ -100,7 +102,7 @@ if ! command -v apt-get >/dev/null || ! command -v systemctl >/dev/null; then
   exit 1
 fi
 echo 'Installing/updating ICS Hub. Existing settings and database are retained.'
-bash "$work/source/install.sh"
+bash "$work/source/install.sh" "$@"
 echo 'Installation finished.'
 """
 

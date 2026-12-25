@@ -1,4 +1,4 @@
-# ICS Hub v1.3.0 — Installation guide
+# ICS Hub v1.3.1 — Installation guide
 
 ## 1. Requirements
 
@@ -7,18 +7,17 @@
 - SSH or local terminal and a user with sudo access.
 - A stable IP or DNS hostname is recommended so subscription links do not change.
 
-The software is designed for Raspberry Pi, but v1.3.0 has not been physically
-acceptance-tested on one. Raspberry Pi OS Desktop is not required.
+The software is designed for Raspberry Pi, and v1.3.0 was installed on a Pi with a permission workaround; a clean v1.3.1 installation and full acceptance remain pending. Raspberry Pi OS Desktop is not required.
 
 ## 2. Install
 
 ### Standalone installer (no GitHub login on the Pi)
 
-Copy `ICS-Hub-v1.3.0-install.sh` to the Pi from a trusted source, then run:
+Copy `ICS-Hub-v1.3.1-install.sh` to the Pi from a trusted source, then run:
 
 ```bash
-bash ICS-Hub-v1.3.0-install.sh --check
-sudo bash ICS-Hub-v1.3.0-install.sh
+bash ICS-Hub-v1.3.1-install.sh --check
+sudo bash ICS-Hub-v1.3.1-install.sh
 ```
 
 Internet access is required for apt and pip dependencies. The same installer
@@ -47,9 +46,17 @@ sudo systemctl status ics-hub
 hostname -I
 ```
 
-For a new installation, open a private SSH tunnel from your computer:
+For a fresh installation without SSH, choose your web password immediately by running the installer at the Pi terminal with `--set-password`:
+
+```bash
+sudo bash ICS-Hub-v1.3.1-install.sh --set-password
+```
+
+Enter a new web password twice, then open the Pi network address printed at the end of installation. This option is restricted to fresh installations; ordinary reinstalls preserve credentials. You can also use the trusted local password-reset command below.
+
+For first login via the browser, open a browser on the Pi at `http://127.0.0.1:8080` or open a private SSH tunnel from your computer:
 `ssh -L 8080:127.0.0.1:8080 user@<pi-ip>`.
-Open `http://127.0.0.1:8080` and sign in as **admin / Sajl0r**.
+SSH uses your Raspberry Pi OS account and password, not ICS Hub credentials. Open `http://127.0.0.1:8080` and sign in as **admin / Sajl0r**.
 Choose a new password of at least 12 printable ASCII characters.
 The known default is not accepted over LAN or reverse-proxy connections.
 After changing it, the password is stored as a salted hash in the database
@@ -147,7 +154,7 @@ Backups are not encrypted automatically; never publish them in Git.
 
 ## 6. Upgrade
 
-First install v1.3.0 using the standalone installer. Thereafter, use Configuration → Software updates for compatible application-only releases, via HTTPS or an SSH tunnel. System/dependency changes require a standalone installer. Back up before manual upgrades:
+Install v1.3.1 using the standalone installer (the permissions fix changes the system installation fingerprint). Thereafter, use Configuration → Software updates for compatible application-only releases, via HTTPS or an SSH tunnel. System/dependency changes require a standalone installer. Back up before manual upgrades:
 
 ```bash
 cd ~/ics-hub

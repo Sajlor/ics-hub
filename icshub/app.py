@@ -146,8 +146,11 @@ def create_app(db_path=None, username=None, password=None, schedule=True, client
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
-    @app.get("/", dependencies=[Depends(verify)])
-    def home():
+    @app.get("/")
+    def home(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
+        if auth.pending() and not local_bootstrap(request):
+            return FileResponse(STATIC / "setup-required.html", status_code=403)
+        verify(request, credentials)
         return FileResponse(STATIC / ("setup.html" if auth.pending() else "index.html"))
 
     @app.put("/api/auth/password")

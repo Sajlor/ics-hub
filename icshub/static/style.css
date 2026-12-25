@@ -220,3 +220,5 @@ label.check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .setup-view { max-width: 640px; }
 .setup-view #setup-go { display: block; margin-top: 16px; color: var(--accent-text); }
 .config-form a { color: #6991ff; }
+
+.setup-command { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-control); }

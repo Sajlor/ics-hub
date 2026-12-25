@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICS Hub | Setup required</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/static/sajlor-technologies.svg" alt="SAJLOR Technologies" width="1932" height="644">
+      <div class="product"><h1>ICS Hub</h1><p>First-time setup</p></div>
+    </div>
+  </header>
+  <main class="setup-view">
+    <div class="panel">
+      <div class="panelhead"><div><h2>Administrator setup required</h2><p>ICS Hub is running. Set a private administrator password before signing in from the network.</p></div></div>
+      <div class="config-form">
+        <p><strong>On the Raspberry Pi:</strong> Open a browser at <code>http://127.0.0.1:8080</code> and complete first-time setup. On a headless installation, run the following command at the local Pi terminal:</p>
+        <pre class="setup-command">cd /opt/ics-hub &amp;&amp; sudo -u icshub .venv/bin/python -m icshub.auth --db /var/lib/ics-hub/hub.db</pre>
+        <p><strong>From another computer:</strong> If SSH is enabled, use a private tunnel:</p>
+        <pre class="setup-command">ssh -L 8080:127.0.0.1:8080 YOUR_PI_USER@YOUR_PI_IP</pre>
+        <p>SSH uses your Raspberry Pi OS account and password, not the ICS Hub web credentials. Open <code>http://127.0.0.1:8080</code> on your computer to complete setup.</p>
+        <p>After setting your password, return to this page.</p>
+        <a class="primary" href="/">Continue to Webconfig</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

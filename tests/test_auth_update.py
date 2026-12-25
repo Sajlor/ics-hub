@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from icshub import __version__
 from icshub.app import create_app
-from icshub.auth import BOOTSTRAP_PASSWORD
+from icshub.auth import BOOTSTRAP_PASSWORD, save_password
 from icshub.store import Store
 from icshub.update import BASE_URL, MANIFEST, UpdateManager, read_state, select_runtime, write_state, validate_manifest
 from tools.build_standalone import FILES, ROOT
@@ -26,7 +26,11 @@ def test_forced_first_login_and_persistence(tmp_path):
     db = tmp_path / "hub.db"
     app = create_app(db, *FIRST, schedule=False, bootstrap=True)
     with TestClient(app, base_url="http://192.0.2.1:8080", client=("192.0.2.2", 1234)) as remote:
-        assert remote.get("/", auth=FIRST).status_code == 403
+        response = remote.get("/", auth=FIRST)
+        assert response.status_code == 403
+        assert "Administrator setup required" in response.text
+        assert "Raspberry Pi OS account" in response.text
+        assert BOOTSTRAP_PASSWORD not in response.text
         assert remote.put("/api/auth/password", auth=FIRST, headers=WRITE,
                           json={"password": NEW[1]}).status_code == 403
     with TestClient(app, base_url="http://127.0.0.1:8080", client=("127.0.0.1", 1234)) as c:
@@ -49,6 +53,17 @@ def test_forced_first_login_and_persistence(tmp_path):
         assert c.get("/api/status", auth=NEW).status_code == 200
     assert NEW[1].encode() not in db.read_bytes()
     assert Store(db).admin_auth() is not None
+
+
+def test_local_password_setup_allows_lan_login(tmp_path):
+    db = tmp_path / "hub.db"
+    save_password(Store(db), NEW[1])
+    app = create_app(db, *FIRST, schedule=False, bootstrap=True)
+    with TestClient(app, base_url="http://192.0.2.1:8080", client=("192.0.2.2", 1234)) as remote:
+        assert remote.get("/", auth=FIRST).status_code == 401
+        assert remote.get("/", auth=NEW).status_code == 200
+        assert remote.get("/api/status", auth=NEW).status_code == 200
+    assert NEW[1].encode() not in db.read_bytes()
 
 
 def test_existing_password_unchanged(tmp_path):

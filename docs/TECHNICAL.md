@@ -1,4 +1,4 @@
-# ICS Hub v1.3.0 — Technical guide
+# ICS Hub v1.3.1 — Technical guide
 
 ## Architecture
 
@@ -72,7 +72,7 @@ A new systemd install accepts admin / Sajl0r only on direct localhost,
 including a private SSH port forward; all admin APIs require a new password.
 PBKDF2-HMAC-SHA256 with a random salt stores the changed password in SQLite.
 Existing configured credentials are not overwritten on upgrade. The database
-hash takes precedence over the bootstrap environment value.
+hash takes precedence over the bootstrap environment value. In v1.3.1 `--set-password` lets an operator with root privileges at the Pi terminal set the database password before the service starts. LAN access before setup shows a help page with HTTP 403 rather than JSON, without revealing the default credential. The installer corrects virtual environment file modes on new and existing setups, imports the application as the service account, and checks `/healthz` before reporting success.
 
 The official public distribution at https://github.com/Sajlor/ics-hub
 publishes a version manifest at releases/latest.json. The application checks

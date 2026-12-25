@@ -1,4 +1,4 @@
-# ICS Hub v1.3.0 – Installationsguide
+# ICS Hub v1.3.1 – Installationsguide
 
 ## 1. Förbered Raspberry Pi
 
@@ -7,17 +7,17 @@ på exempelvis Pi Zero 2 W, Pi 4 eller Pi 5. Pi:n behöver nätverksåtkomst
 till kalenderkällorna, internet vid installationen och ett konto med sudo.
 En fast IP-adress eller ett stabilt DNS-namn rekommenderas.
 
-Version 1 är testad i Linux men ännu inte fysiskt på Raspberry Pi.
+Version 1.3.0 installerades på en Raspberry Pi med en behörighetskorrigering. Nyinstallation av v1.3.1 och fullständigt acceptanstest återstår.
 
 ## 2. Installera
 
 ### Fristående installationsscript (inget GitHub-konto krävs på Pi)
 
-Kopiera `ICS-Hub-v1.3.0-install.sh` till Pi:n från en betrodd källa och kör:
+Kopiera `ICS-Hub-v1.3.1-install.sh` till Pi:n från en betrodd källa och kör:
 
 ```bash
-bash ICS-Hub-v1.3.0-install.sh --check
-sudo bash ICS-Hub-v1.3.0-install.sh
+bash ICS-Hub-v1.3.1-install.sh --check
+sudo bash ICS-Hub-v1.3.1-install.sh
 ```
 
 Internet behövs fortfarande för apt- och pip-beroenden. Samma script kan
@@ -46,9 +46,15 @@ hostname -I
 sudo systemctl status ics-hub
 ```
 
-Vid nyinstallation: skapa en privat SSH-tunnel från din dator:
+Vid nyinstallation utan SSH kan du välja administratörslösenord direkt i Pi:ns terminal:
+
+```bash
+sudo bash ICS-Hub-v1.3.1-install.sh --set-password
+```
+
+Ange ett nytt lösenord två gånger, och öppna därefter Pi:ns nätverksadress. Alternativet gäller endast nyinstallationer. Vid inloggning i webbläsaren kan du öppna `http://127.0.0.1:8080` direkt på Pi:n eller skapa en privat SSH-tunnel från din dator:
 `ssh -L 8080:127.0.0.1:8080 user@<pi-ip>`.
-Öppna `http://127.0.0.1:8080` och logga in med **admin / Sajl0r**.
+SSH använder Raspberry Pi OS-kontots lösenord, inte ICS Hub-lösenordet. Öppna `http://127.0.0.1:8080` och logga in med **admin / Sajl0r**.
 Byt direkt till ett lösenord med minst 12 utskrivbara ASCII-tecken.
 Standardlösenordet accepteras inte över LAN eller reverse proxy; efter
 bytet lagras en saltad lösenordshash i databasen. Befintliga lösenord
@@ -121,7 +127,7 @@ sudo cp -a /etc/ics-hub/hub.env /root/ics-hub-backup/
 sudo systemctl start ics-hub
 ```
 
-Installera v1.3.0 manuellt första gången. Därefter finns Configuration → Software updates för kompatibla uppdateringar via HTTPS eller SSH-tunnel. System- och beroendeändringar kräver fristående installerare. Vid manuell uppdatering:
+Installera v1.3.1 manuellt (behörighetskorrigeringen ändrar systeminstallationen). Därefter finns Configuration → Software updates för kompatibla uppdateringar via HTTPS eller SSH-tunnel. System- och beroendeändringar kräver fristående installerare. Vid manuell uppdatering:
 
 ```bash
 cd ~/ics-hub
