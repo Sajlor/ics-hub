@@ -1,29 +1,49 @@
-# ICS Hub v1.3.2
+# ICS Hub
 
-A lightweight, self-hosted calendar aggregation service for Raspberry Pi and Linux.
-Subscribe to multiple iCalendar (.ics) feeds and publish one or more live, merged
-calendar URLs for Apple Calendar, Outlook, Google Calendar or other subscribers.
+**Self-hosted calendar aggregation for Raspberry Pi and Linux**  
+SAJLOR Technologies · v1.3.2 · [MIT license](LICENSE) · [Brand notice](NOTICE)
 
-**SAJLOR Technologies · Calendar aggregation**
+Combine several iCalendar feeds into one subscription, or publish a different
+calendar for each audience. For example, combine work and travel on your own
+devices while sharing only travel dates with a team. Change the sources later
+without asking everyone to subscribe again.
 
-Webconfig uses the SAJLOR Technologies dark visual identity: black workspace,
-graphite surfaces and cobalt-blue primary actions. The original transparent
-[Technologies logo](icshub/static/sajlor-technologies.svg) is bundled locally
-with no external logo or font requests. Software and documentation are MIT
-licensed; brand artwork is excluded as described in [NOTICE](NOTICE).
+[Install in English](docs/INSTALLATION.en.md) · [Installera på svenska](docs/INSTALLATION.md) · [Publish over HTTPS](docs/PUBLISHING.md) · [Technical guide and API](docs/TECHNICAL.md)
+
+## Choose how to deliver calendars
+
+| | Local subscription | External subscription |
+| --- | --- | --- |
+| Where the client connects | ICS Hub on your network | A separate HTTPS host |
+| How changes arrive | The Pi assembles events from stored snapshots on request | The Pi uploads changed snapshots over SFTP |
+| What you need | A stable address reachable by the calendar client | An HTTPS directory and SFTP with atomic file replacement |
+| When the Pi is offline | The client cannot fetch an update | The last uploaded calendar stays available |
+
+Both options use independent subscription links. **Anyone with a link can read
+the calendar.** External hosting can expose the full link in access logs and
+retain files in backups. Review [publishing and privacy](docs/PUBLISHING.md)
+before enabling uploads. Keep the administration interface off the public internet.
 
 ## Install on Raspberry Pi
 
-Recommended: Raspberry Pi OS Lite or Desktop (64-bit), Bookworm or later.
-A Pi Zero 2 W, Pi 4 or Pi 5 should be sufficient for a small number of feeds.
-Physical Pi performance has not yet been measured.
+Use 64-bit Raspberry Pi OS Lite or Desktop (Bookworm or later), a user with
+sudo access and an internet connection for dependencies. Pick one installation method.
 
-**Standalone installation:** Download [ICS-Hub-v1.3.2-install.sh](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2-install.sh), copy it
-to the Pi and run `sudo bash ICS-Hub-v1.3.2-install.sh`. A GitHub account or
-checkout on the Pi is not required. Internet access is still required for
-the OS and Python dependencies. See [standalone installer](docs/STANDALONE.md).
+### Standalone installer
 
-Alternatively, from the Pi terminal:
+Download the [v1.3.2 shell installer](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2-install.sh)
+or extract it from the [ZIP package](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2.zip).
+In the directory containing the script on your Pi, run the integrity check.
+Continue only if it succeeds.
+
+```bash
+bash ICS-Hub-v1.3.2-install.sh --check
+sudo bash ICS-Hub-v1.3.2-install.sh
+```
+
+See [standalone installation](docs/STANDALONE.md) for package details.
+
+### Install from Git
 
 ```bash
 git clone https://github.com/Sajlor/ics-hub.git
@@ -31,45 +51,45 @@ cd ics-hub
 sudo bash install.sh
 ```
 
-After installation, open the Pi's Webconfig URL displayed in the terminal.
-Enter the **one-time setup code**, then choose your administrator password (at
-least 12 printable ASCII characters). No SSH tunnel or predefined web password
-is needed. Sign in as **admin** with the new password. If necessary, display
-the unused code again with `sudo cat /var/lib/ics-hub/setup-code` on the Pi.
-The code is valid once, only on a direct private LAN or localhost connection.
-Existing administrator passwords are retained. The HTTP LAN setup is not
-encrypted; only use it on a trusted network and never forward port 8080 to the
-internet. Use HTTPS or an SSH tunnel for remote administration.
+### First sign-in
 
-The standalone script can be run in Terminal and requests sudo if needed.
-Downloading a shell script through a browser may strip its executable bit;
-`bash ICS-Hub-v1.3.2-install.sh` works regardless of the executable bit.
-[ZIP package](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2.zip) contains the same installer and instructions.
+Open the Webconfig address printed by the installer. On a fresh v1.3.2
+installation, enter the one-time setup code and choose a password of 12–256
+printable ASCII characters. Sign in as **admin**. If you lose the unused code,
+run `sudo cat /var/lib/ics-hub/setup-code` on the Pi. Existing installations
+keep their administrator password.
 
-[Installation guide in English](docs/INSTALLATION.en.md) ·
-[Installationsguide på svenska](docs/INSTALLATION.md) ·
-[Technical / REST API guide](docs/TECHNICAL.md) ·
-[External SFTP publishing guide](docs/PUBLISHING.md)
+Plain HTTP exposes credentials on the network. Only use direct setup on a
+trusted private LAN or localhost. Use HTTPS or an [SSH tunnel](docs/PUBLISHING.md#administration)
+for remote administration. Never forward port 8080 to the internet.
 
-## Webconfig
+## Create your first subscription
 
-1. **Add source**: enter the calendar subscription URL, optional event prefix,
-   and refresh interval (1–1440 minutes). Optionally select **Convert events to
-   all-day events** to ignore start/end times for that source.
-2. **Sync all**: immediately fetch enabled calendars, or use individual **Sync**.
-3. **Published calendars**: the default output includes all enabled sources;
-   add other outputs containing specific sources.
-4. **Copy URL**: subscribe to this secret URL in your calendar application's
-   subscribe-from-URL feature. Do not import it as a static file.
-5. **Preview**: inspect the stored event components. Recurrences are not expanded.
-6. **Synchronization log**: inspect additions, changed/removed components and
-   fetch errors. **Reset link** revokes an existing subscription URL.
+1. Under **Calendars → Add source**, paste a subscription URL, name the source
+   and choose a refresh interval from 1 to 1440 minutes.
+2. Select **Sync** and check the synchronization log for a successful fetch.
+3. Under **Published calendars**, choose **Add output** and select the sources
+   you want to share. The default output includes every enabled source,
+   including sources added later.
+4. Choose **Preview** to check the event titles and dates. The preview shows
+   recurrence rules without expanding each occurrence.
+5. Copy the local subscription URL into your calendar app’s subscription
+   dialog. Importing a downloaded file creates a one-time copy.
+6. For access outside your network, follow the [SFTP guide](docs/PUBLISHING.md)
+   and use the separate **External subscription URL** after upload.
 
-7. **Configuration → Software updates**: search the official public release channel and install compatible updates via HTTPS or an SSH tunnel. The app restarts automatically. Dependency or system changes require the standalone installer.
-8. **Configuration → SFTP publishing** (optional): configure a dedicated external
-   HTTPS directory and SFTP connection. Test and enable it, then explicitly
-   select which calendars to publish externally. See the [publishing guide](docs/PUBLISHING.md).
-   No inbound Pi connection is necessary.
+## What has been verified
+
+On a physical Raspberry Pi running v1.3.1, a Git installation passed its
+startup check. A synthetic event reached Apple Calendar on iPhone via SFTP
+and HTTPS. After a manual source sync, the publisher replaced the file
+automatically and the existing subscription showed the revised event.
+Revoking the test link returned HTTP 404. A live subscription was also confirmed.
+
+The v1.3.2 release changes installation and first sign-in. Its automated tests
+and package checks passed. Physical first-run testing of that version remains
+open. See the [installation checklist](docs/INSTALLATION.en.md#8-acceptance-checklist-before-production)
+for checks on your own device.
 
 ## Per-source all-day conversion
 
@@ -98,12 +118,12 @@ a warning. Original cached snapshots and subscription URLs are unchanged.
 | Entire feed becomes a valid empty calendar | That source contributes no events |
 | HTTP 304 (not modified) | Cached snapshot retained |
 | Network error, non-200 response, malformed/incomplete ICS | Last known good snapshot retained; source marked error |
-| Source disabled/deleted | Immediately excluded from outputs |
+| Source disabled/deleted | Excluded locally, then on the next successful external publication |
 | Source URL changed | Old snapshot is cleared; next successful fetch populates the new source |
 | Duplicate UID/recurrence ID | Highest SEQUENCE, then most recent timestamp wins; stable source order breaks ties |
 
 ICS Hub polls sources independently, checks validators (ETag/Last-Modified) and
-stores full snapshots transactionally in SQLite. An output is generated from
+stores full snapshots transactionally in SQLite. A local output is generated from
 current snapshots when its URL is fetched, so absence from a **successfully
 parsed complete feed** removes an event without a separate deletion mechanism.
 If the same event still exists in another selected source, that copy remains.
@@ -132,8 +152,8 @@ Configuration: `/etc/ics-hub/hub.env`
 Persistent database: `/var/lib/ics-hub/hub.db`  
 Application: `/opt/ics-hub`
 
-Upgrade by pulling the repo and rerunning the installer. Existing credentials
-and data are preserved. The installation guide describes backups and recovery.
+Back up the database before upgrading. Moving to v1.3.2 requires the installer.
+See [updates and recovery](docs/UPDATES.md) for compatible Webconfig updates.
 
 ## Security / deployment
 
@@ -161,7 +181,7 @@ export ICS_HUB_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsa
 python -m icshub
 ```
 
-Open http://127.0.0.1:8080. For Docker Compose, create a private `.env`
+Open http://127.0.0.1:8080. Use the generated environment password to sign in as admin. For Docker Compose, create a private `.env`
 containing `ICS_HUB_PASSWORD=<strong password>`, then run
 `docker compose up -d --build`. The provided Compose configuration binds
 to loopback by default. Storage persists in the named volume.
@@ -174,36 +194,19 @@ bash -n install.sh
 node --check icshub/static/app.js
 ```
 
-Tested in a Linux/Python environment with mocked HTTP calendar providers.
-Acceptance test on your actual Pi and calendar clients remains necessary.
-See the installation guides for the checklist.
+## Release history
 
-## Release notes
+| Version | Main changes |
+| --- | --- |
+| 1.3.2 | One-time setup code on trusted private networks and interactive sudo prompts |
+| 1.3.1 | Service account permissions, startup health check and local password setup |
+| 1.3.0 | First-login password setup, application updates and startup fallback |
+| 1.2.0 | Optional all-day conversion for individual calendar sources |
+| 1.1.0 | SFTP publishing, independent external subscriptions and revocation cleanup |
+| 1.0.0 | Calendar merging, synchronization, Webconfig, REST API and Docker support |
 
-**1.3.2** — Simplified installation and first-time administrator setup: unique persistent one-time code displayed in the terminal, browser-based setup on the trusted private LAN, no public default credentials, existing passwords preserved, automatic sudo prompts when the standalone script is launched in an interactive terminal. Manual installer upgrade from older versions required. Live acceptance of the new workflow is pending.
+## License
 
-**1.3.1** — fixes the standalone Python virtual environment permissions that caused systemd `203/EXEC` on a fresh Pi. Repairs previous installations, checks imports under the service account, waits for the application health endpoint, adds optional local-terminal password setup, and replaces the first-login LAN error with a setup instruction page. This is a system-installer update; use the standalone installer, not Webconfig. A successful clean physical reinstall is still pending.
-
-**1.3.0** — public MIT-licensed distribution, mandatory local first-login
-password change for new Pi installations, salted password hashes, Webconfig
-update search and unprivileged application-only installation, database
-backup before updates, and fallback to the previous runtime if startup fails.
-Existing installations must run the v1.3.0 standalone installer once to enable
-the update launcher. Physical Pi acceptance remains pending.
-
-**1.2.0** — optional all-day conversion per calendar source, applied immediately
-to existing cached data in local outputs and at the next SFTP publication check.
-Retains multi-day spans, timezones' calendar dates, ordinary recurrence rules
-and exceptions; preserves unsupported complex recurrence with a preview warning.
-Additive database migration and updated standalone installer.
-
-**1.1.0** — optional automatic SFTP publishing, independent external subscription
-links, authenticated configuration page, pinned SSH host key, atomic replacement,
-digest-based uploads, persistent retry/cleanup for revoked links, and migration
-that preserves existing local subscriptions. The actual host and Pi still
-require acceptance testing.
-
-**1.0.0** — first release. Automatic periodic and manual sync, snapshot
-replacement, failure retention, duplicate handling, recurring cancellation
-handling, SQLite persistence, admin UI, multiple secret outputs, preview,
-REST API, systemd and Docker installation, and regression tests.
+The [MIT license](LICENSE) covers software and documentation. The bundled
+[SAJLOR Technologies artwork](icshub/static/sajlor-technologies.svg) and brand
+are subject to [NOTICE](NOTICE). Third-party dependencies retain their own licenses.

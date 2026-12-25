@@ -2,15 +2,24 @@
 
 ## Architecture
 
-```text
-ICS providers → HTTP(S) downloader → parse + validate → SQLite snapshots
-                                                           ↓
-Webconfig → authenticated REST API → settings        deterministic merge
-                                                           ↓
-                                               /calendar/<token>.ics
-                                                           ↓
-                                                   Calendar clients
+```mermaid
+flowchart TD
+    A[Upstream ICS feeds] --> B[Fetch and validate]
+    B --> C[(SQLite snapshots)]
+    D[Webconfig and REST API] --> E[Source and output settings]
+    E --> B
+    E --> F[Merge selected events]
+    C --> F
+    F --> G[Local subscription endpoint]
+    F --> H[Optional SFTP publisher]
+    H --> I[Static HTTPS host]
+    G --> J[Calendar client]
+    I --> J
 ```
+
+Local requests use current stored snapshots. External delivery adds a separate
+publication interval and the client's own refresh interval. See the
+[publishing guide](PUBLISHING.md) for deployment checks and revocation.
 
 FastAPI and Uvicorn serve the admin interface, REST API and calendar feeds.
 HTTPX fetches sources concurrently (up to 4), with a 45-second per-source fetch

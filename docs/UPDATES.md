@@ -44,5 +44,10 @@ not an independently signed release.
    systemd unit, launcher or installer change the compatibility fingerprint;
    existing installations then report that a standalone upgrade is required.
 
-The first installer providing this update mechanism is v1.3.0. Real
-hardware installation and end-to-end live restart acceptance remain pending.
+## Verification scope
+
+The update launcher was introduced in v1.3.0. The v1.3.1 Git installation
+and service startup passed on a physical Pi. An in-place Webconfig upgrade
+with restart and the v1.3.2 first-run workflow still need hardware verification.
+Documentation-only commits leave the release manifest and versioned packages
+pinned to their original source.

@@ -72,5 +72,5 @@ bash dist/ICS-Hub-v1.3.2-install.sh --check
 The v1.3.1 installer repairs inaccessible virtual environment permissions and checks imports as the service user, then verifies the actual HTTP health endpoint before printing success.
 
 The packaging tests verify byte-exact archive contents, deterministic output,
-syntax, embedded checksum/extraction and rejection of corruption. Actual
-installation and update on Raspberry Pi hardware still need acceptance tests.
+syntax, embedded checksum/extraction and rejection of corruption. A Git installation of v1.3.1 passed on a physical Pi. The v1.3.2 standalone
+installation and upgrade still need hardware verification.

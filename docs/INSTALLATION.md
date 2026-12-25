@@ -7,13 +7,13 @@ på exempelvis Pi Zero 2 W, Pi 4 eller Pi 5. Pi:n behöver nätverksåtkomst
 till kalenderkällorna, internet vid installationen och ett konto med sudo.
 En fast IP-adress eller ett stabilt DNS-namn rekommenderas.
 
-Installation och hälsokontroll för v1.3.1 har bekräftats på en fysisk Raspberry Pi. Fullständigt acceptanstest av v1.3.2 återstår.
+Vi har verifierat Git-installation, tjänstestart, SFTP-publicering och uppdatering av en kalenderprenumeration på iPhone med v1.3.1 på en fysisk Raspberry Pi. Förstagångsinställningen i v1.3.2 återstår att testa på hårdvara.
 
 ## 2. Installera
 
 ### Fristående installationsscript (inget GitHub-konto krävs på Pi)
 
-Kopiera `ICS-Hub-v1.3.2-install.sh` till Pi:n från en betrodd källa och kör:
+Kopiera [ICS-Hub-v1.3.2-install.sh](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2-install.sh) till Pi:n från en betrodd källa och kör:
 
 ```bash
 bash ICS-Hub-v1.3.2-install.sh --check
@@ -151,7 +151,7 @@ Inställningar och databas bevaras. För återställningskommandon, se
 ## 8. Acceptanstest
 
 - [ ] Kontrollera installation samt automatisk uppstart efter omstart.
-- [ ] Verifiera lösenordsskydd och två riktiga kalenderkällor.
+- [ ] Verifiera lösenordsskydd och två kalenderkällor med testdata.
 - [ ] Lägg till, ändra och radera en händelse i källan och verifiera utgående ICS.
 - [ ] Simulera nätverksbortfall: synkfel ska inte radera senast giltiga poster.
 - [ ] Verifiera återkommande händelser, heldagar och tidszoner.
@@ -162,3 +162,10 @@ Inställningar och databas bevaras. För återställningskommandon, se
 ## Valfri extern publicering
 
 Se [guide för SFTP-publicering](PUBLISHING.md) för att publicera utvalda kalendrar externt utan inkommande portöppningar till Pi. Aktivera inte publiceringen förrän webbhotellets åtkomstskydd och anslutning har verifierats.
+
+### Kontrollera prenumerationen
+
+1. Skapa en separat testkalender med en påhittad händelse. Kontrollera att inga riktiga kalendrar är valda för extern publicering.
+2. Följ [publiceringsguiden](PUBLISHING.md). Kontrollera webbhotellets loggar och säkerhetskopior innan du delar en länk. Alla som har länken kan läsa kalendern.
+3. Prenumerera på den externa länken i Kalender på iPhone. Ändra händelsens rubrik i källan och behåll samma UID. Kontrollera att ändringen visas utan att du behöver lägga till prenumerationen igen.
+4. Stäng av extern publicering för testkalendern. Kontrollera att inga borttagningar väntar och att den gamla länken ger HTTP 404. Välj sedan de kalendrar som ska publiceras.

@@ -7,13 +7,13 @@
 - SSH or local terminal and a user with sudo access.
 - A stable IP or DNS hostname is recommended so subscription links do not change.
 
-The software is designed for Raspberry Pi, and v1.3.1 installation and startup health check were confirmed on physical Raspberry Pi hardware. Full v1.3.2 acceptance remains pending. Raspberry Pi OS Desktop is not required.
+Raspberry Pi OS Lite is sufficient. The v1.3.1 Git installation, service startup, SFTP publication and iPhone subscription refresh have been verified on a physical Pi. The new v1.3.2 first-run workflow still needs a hardware test.
 
 ## 2. Install
 
 ### Standalone installer (no GitHub login on the Pi)
 
-Copy `ICS-Hub-v1.3.2-install.sh` to the Pi from a trusted source, then run:
+Copy [ICS-Hub-v1.3.2-install.sh](https://raw.githubusercontent.com/Sajlor/ics-hub/main/releases/ICS-Hub-v1.3.2-install.sh) to the Pi from a trusted source, then run:
 
 ```bash
 bash ICS-Hub-v1.3.2-install.sh --check
@@ -187,8 +187,8 @@ curl -fsS http://127.0.0.1:8080/healthz
 
 - [ ] First boot and automatic systemd startup after reboot.
 - [ ] Authenticated Webconfig and denied unauthenticated API.
-- [ ] Two real upstream feeds, successful sync and a custom output.
-- [ ] Add, change and delete a real event; verify source polling and merged output.
+- [ ] Two synthetic upstream feeds, successful sync and a custom output.
+- [ ] Add, change and delete a synthetic event; verify source polling and merged output.
 - [ ] Temporary source outage retains already synced events.
 - [ ] Calendar recurrence, all-day dates and local timezones match source.
 - [ ] Subscribe to a URL from each actual calendar client and measure refresh delay.
